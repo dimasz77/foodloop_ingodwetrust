@@ -13,6 +13,7 @@
 5. [Akun Demo](#5-akun-demo)
 6. [Masalah yang Sering Terjadi](#6-masalah-yang-sering-terjadi)
 7. [Fitur & Struktur Proyek](#7-fitur--struktur-proyek)
+8. [Deploy ke Vercel](#8-deploy-ke-vercel)
 
 ---
 
@@ -20,15 +21,16 @@
 
 | Kebutuhan | Versi | Cek dengan |
 | --- | --- | --- |
-| **PHP** | **8.3 atau lebih baru** | `php -v` |
+| **PHP** | **8.4.1 atau lebih baru** | `php -v` |
 | **Composer** | 2.x | `composer -V` |
+| **Node.js** | 22.12 atau lebih baru | `node -v` |
 | **Git** | apa saja | `git --version` |
 | Ekstensi PHP | `pdo_sqlite`, `sqlite3`, `fileinfo`, `mbstring`, `openssl` | `php -m` |
 
-> **Tidak perlu** Node.js/npm, MySQL, atau XAMPP. Database memakai SQLite (berupa satu file), sedangkan Tailwind, Alpine.js, dan Leaflet dimuat dari CDN.
-> Yang **perlu** adalah koneksi internet saat membuka web, untuk CDN dan peta OpenStreetMap.
+> **Tidak perlu** MySQL atau XAMPP. Database lokal memakai SQLite (berupa satu file). Tailwind dan Alpine.js di-build dengan Vite.
+> Koneksi internet tetap **perlu** saat membuka web, untuk Leaflet dan peta OpenStreetMap.
 
-Belum punya PHP 8.3? Jalankan perintah ini lalu **tutup dan buka lagi terminal**:
+Belum punya PHP 8.4? Jalankan perintah ini lalu **tutup dan buka lagi terminal**:
 
 - **Windows (PowerShell):**
   ```powershell
@@ -48,11 +50,14 @@ Cukup **sekali** setelah clone. Perintah di bawah berlaku sama untuk **Git Bash,
 git clone https://github.com/dimasz77/foodloop_ingodwetrust.git
 cd foodloop_ingodwetrust
 
-# 2) Pasang dependensi PHP (folder vendor/)
+# 2) Pasang dependensi PHP dan frontend, lalu build tampilan
 composer install
+npm ci
+npm run build
 
-# 3) Buat file .env dari contoh (aman: tidak menimpa .env yang sudah ada)
-php -r "file_exists('.env') || copy('.env.example', '.env');"
+# 3) Buat file .env untuk laptop (aman: tidak menimpa .env yang sudah ada)
+#    Pakai .env.local.example. File .env.example khusus produksi.
+php -r "file_exists('.env') || copy('.env.local.example', '.env');"
 
 # 4) Buat kunci aplikasi
 php artisan key:generate
@@ -86,6 +91,8 @@ php artisan serve
 
 Hentikan server dengan **Ctrl + C**.
 
+Sedang mengubah tampilan? Jalankan `npm run dev` di terminal kedua agar perubahan langsung terlihat, lalu `npm run build` sebelum commit.
+
 ---
 
 ## 4. Setelah `git pull`
@@ -94,7 +101,9 @@ Setiap kali mengambil perubahan terbaru dari teman, jalankan:
 
 ```bash
 git pull
-composer install          # jika ada paket baru
+composer install          # jika ada paket PHP baru
+npm ci                    # jika ada paket frontend baru
+npm run build             # perbarui hasil build tampilan
 php artisan migrate       # jika ada tabel/kolom baru (data Anda tetap aman)
 php artisan optimize:clear
 ```
@@ -121,7 +130,7 @@ Semua akun memakai kata sandi **`password`**. Di halaman Masuk juga ada tombol i
 | Penerima Makanan | `panti@foodloop.test` | sama seperti di atas |
 | Mitra Pengolah Organik | `bsf@foodloop.test` | Klaim sisa organik untuk diolah menjadi pakan maggot BSF/kompos |
 
-> Akun `bsf@foodloop.test` baru ada setelah database di-reset (`php artisan migrate:fresh --seed`). Panduan lengkap untuk juri ada di halaman **Tentang** (`/tentang#uji`).
+> Pendaftar baru wajib verifikasi email. Di laptop email tidak terkirim; tautannya ada di `storage/logs/laravel.log`. Akun demo sudah terverifikasi. Panduan lengkap untuk juri ada di halaman **Tentang** (`/tentang#uji`).
 
 **Coba alur lengkap:** masuk sebagai pemberi → **Lapor** → keluar → masuk sebagai penerima → **Peta** → klaim → **Klaim Saya** → unggah foto bukti → masuk lagi sebagai pemberi dan lihat pesan terima kasih.
 
@@ -131,13 +140,15 @@ Semua akun memakai kata sandi **`password`**. Di halaman Masuk juga ada tombol i
 
 | Pesan / gejala | Penyebab | Solusi |
 | --- | --- | --- |
-| `Your PHP version (8.2.x) does not satisfy...` | PHP terlalu lama | Pasang PHP 8.3+ (lihat [bagian 1](#1-yang-harus-terpasang)) |
+| `Vite manifest not found` | Tampilan belum di-build | `npm ci` lalu `npm run build` |
+| `Your PHP version (8.x) does not satisfy...` | PHP terlalu lama | Pasang PHP 8.4.1+ (lihat [bagian 1](#1-yang-harus-terpasang)) |
 | `could not find driver` | Ekstensi SQLite belum aktif | Buka `php.ini` (lokasinya terlihat dari `php --ini`), hapus tanda `;` di depan `extension=pdo_sqlite` dan `extension=sqlite3` |
 | `Database file at path [...] does not exist` | Langkah 5 terlewat | Jalankan ulang langkah 5, lalu langkah 6 |
 | `No application encryption key has been specified` | Langkah 4 terlewat | `php artisan key:generate` |
 | `Failed to listen on 127.0.0.1:8000` | Port sedang dipakai | `php artisan serve --port=8001` lalu buka `http://127.0.0.1:8001` |
 | Foto yang diunggah tidak muncul | Link storage belum dibuat | `php artisan storage:link` |
-| Tampilan berantakan / tanpa gaya | Tidak ada internet (CDN gagal dimuat) | Sambungkan internet lalu refresh |
+| Tampilan berantakan / tanpa gaya | Hasil build usang | `npm run build` lalu Ctrl + F5 |
+| Peta kosong | Tidak ada internet | Sambungkan internet lalu refresh |
 | Perubahan kode tidak terlihat | Cache lama | `php artisan optimize:clear` lalu refresh browser (Ctrl + F5) |
 | `vendor/autoload.php` tidak ditemukan | `composer install` belum dijalankan | Jalankan `composer install` |
 
@@ -158,8 +169,6 @@ php artisan test
 - **Notifikasi darurat** di browser saat muncul makanan baru yang bisa diklaim.
 - **PWA:** bisa dipasang di layar utama ponsel dan punya halaman offline.
 - **Panel aksesibilitas:** ukuran teks, kontras tinggi, garis bawah tautan, dan kurangi animasi (tombol bulat di kiri bawah).
-
-- **Dua peran:** Pemberi Makanan & Penerima Makanan, dengan menu yang berbeda.
 - **Lapor surplus** dengan checklist kelayakan yang menentukan jalur **Human-First** (ke manusia) atau **Earth-First** (ke kompos/maggot).
 - **Peta interaktif** (Leaflet + OpenStreetMap) dengan filter kategori, radius, dan darurat, diperbarui otomatis tiap 30 detik.
 - **Klaim, hubungi via WhatsApp, batalkan klaim, dan unggah bukti** serah terima beserta ucapan terima kasih.
@@ -212,3 +221,36 @@ DB_DATABASE=foodloop
 DB_USERNAME=root
 DB_PASSWORD=
 ```
+
+---
+
+## 8. Deploy ke Vercel
+
+Konfigurasinya ada di `vercel.json` dan `api/index.php` (PHP 8.4 lewat `vercel-php`).
+
+**Layanan yang dibutuhkan:** PostgreSQL (mis. Neon), penyimpanan S3-compatible dengan bucket publik (mis. Supabase Storage atau Cloudflare R2), dan SMTP untuk email verifikasi. SQLite dan penyimpanan lokal tidak bisa dipakai karena filesystem Vercel tidak permanen.
+
+1. **Isi database** dari laptop (PowerShell, tanpa mengubah `.env`):
+   ```powershell
+   $env:DB_CONNECTION="pgsql"; $env:DB_URL="postgresql://USER:PASS@HOST/DB?sslmode=require"
+   php artisan migrate --seed --force
+   Remove-Item Env:DB_CONNECTION, Env:DB_URL
+   ```
+2. **Build & push:** `npm run build`, lalu commit (termasuk `public/build`) dan push. Vercel tidak menjalankan build sendiri.
+3. **Import repo** di vercel.com → Add New → Project → Framework **Other**.
+4. **Isi Environment Variables** sesuai `.env.example`. Yang wajib:
+
+   | Variabel | Isi |
+   | --- | --- |
+   | `APP_KEY` | hasil `php artisan key:generate --show` |
+   | `APP_URL` | `https://NAMA-PROYEK.vercel.app` |
+   | `DB_CONNECTION`, `DB_URL` | `pgsql` dan connection string |
+   | `MEDIA_DISK`, `AWS_*` | `s3` dan kredensial bucket; `AWS_URL` = alamat publik bucket |
+   | `MAIL_*` | SMTP (Gmail memakai App Password) |
+   | `CRON_SECRET` | teks acak panjang |
+   | `DEMO_LOGIN_ENABLED` | `true` agar juri melihat akun demo |
+
+   Jangan menulis kredensial di `.env.example`, karena file itu masuk Git.
+5. **Deploy**, lalu uji Beranda, login, unggah foto, dan pendaftaran. Jika error, buka Vercel → Logs.
+
+Batasan: ukuran foto maksimal 4 MB (batas request Vercel 4,5 MB), dan cron paket gratis berjalan sekali sehari. Di sela-selanya, auto re-route dipicu saat halaman Peta dibuka.

@@ -1,0 +1,11 @@
+/vendor
+/node_modules
+/tests
+/.claude
+/.github
+/.env
+/database/database.sqlite
+/storage/logs
+/laporan-lighthouse.json
+/lighthouse-summary.json
+/parse-lighthouse.cjs

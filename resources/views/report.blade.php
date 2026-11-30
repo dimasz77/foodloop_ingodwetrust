@@ -33,7 +33,7 @@
   <div><span class="lbl">Foto Makanan (disarankan)</span>
    <label for="ph" @dragover.prevent="drag=true" @dragleave.prevent="drag=false" @drop.prevent="drop($event)" class="relative grid h-64 cursor-pointer place-items-center overflow-hidden rounded-xl border-2 border-dashed text-center text-xs text-slate-500 transition" :class="drag?'border-moss bg-moss/5 scale-[1.01]':'border-slate-300 bg-slate-50 hover:border-moss'">
     <template x-if="photo"><img :src="photo" alt="Pratinjau foto makanan" class="absolute inset-0 h-full w-full object-cover"></template>
-    <span x-show="!photo"><span class="text-3xl">📤</span><br><b>Klik atau seret foto ke sini</b><br>JPG/PNG, maks. 5MB</span>
+    <span x-show="!photo"><span class="text-3xl">📤</span><br><b>Klik atau seret foto ke sini</b><br>JPG/PNG, maks. 4MB</span>
     <span x-show="photo" x-cloak class="absolute bottom-2 right-2 rounded-lg bg-white/90 px-2 py-1 text-[0.6875rem] font-bold shadow">Ganti foto</span></label>
    <input id="ph" x-ref="file" type="file" name="photo" accept="image/png,image/jpeg" capture="environment" class="sr-only" @change="preview($event.target.files[0])">
    <p x-show="photoErr" x-cloak class="mt-1 text-[0.75rem] text-red-600" x-text="photoErr"></p></div>
@@ -93,7 +93,7 @@ function rep(){return{q1:@json(old('q1', '')),q2:@json(old('q2', '')),q3:@json(o
  get steps(){const a=[!!this.title,!!this.exp,!!this.w].filter(Boolean).length,b=[this.q1,this.q2,this.q3,this.q4].filter(Boolean).length;return [Math.round(a/3*100),b*25,this.done?100:(this.lat?50:0),this.done&&this.w?100:0]},
  get near(){const c=this.ok?'layak':'organik';return this.pt.filter(p=>p.type==c).map(p=>({...p,d:kmd(this.lat,this.lng,p.lat,p.lng)})).sort((a,b)=>a.d-b.d)[0]},
  setExp(h){this.exp=localIso(new Date(Date.now()+h*36e5))},
- preview(f){this.photoErr='';if(!f){this.photo=null;return}if(f.size>5*1024*1024){this.photoErr='Ukuran foto melebihi 5MB.';this.$refs.file.value='';this.photo=null;return}this.photo=URL.createObjectURL(f)},
+ preview(f){this.photoErr='';if(!f){this.photo=null;return}if(f.size>4*1024*1024){this.photoErr='Ukuran foto melebihi 4MB.';this.$refs.file.value='';this.photo=null;return}this.photo=URL.createObjectURL(f)},
  drop(e){this.drag=false;const f=e.dataTransfer.files[0];if(!f||!f.type.startsWith('image/'))return;const dt=new DataTransfer();dt.items.add(f);this.$refs.file.files=dt.files;this.preview(f)},
  initMap(){const m=L.map('pm').setView([this.lat,this.lng],12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(m);
   this.pt.forEach(p=>L.marker([p.lat,p.lng],{icon:L.divIcon({className:'fl-pin',iconSize:[26,26],iconAnchor:[13,13],html:`<span class="grid h-[26px] w-[26px] place-items-center rounded-full bg-white text-xs shadow ring-1 ring-black/10">${p.type=='layak'?'🏠':'♻️'}</span>`})}).bindTooltip(p.name).addTo(m));

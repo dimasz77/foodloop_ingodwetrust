@@ -32,4 +32,14 @@ putenv('VIEW_COMPILED_PATH=/tmp/views');
 $_ENV['VIEW_COMPILED_PATH'] = '/tmp/views';
 $_SERVER['VIEW_COMPILED_PATH'] = '/tmp/views';
 
+// Composer dijalankan vercel-php dengan --no-scripts, jadi manifest bootstrap/cache
+// belum ada dan harus ditulis ke /tmp saat permintaan pertama.
+foreach (['SERVICES', 'PACKAGES', 'CONFIG', 'ROUTES', 'EVENTS'] as $cache) {
+    $key = "APP_{$cache}_CACHE";
+    $path = '/tmp/foodloop-'.strtolower($cache).'.php';
+    putenv("{$key}={$path}");
+    $_ENV[$key] = $path;
+    $_SERVER[$key] = $path;
+}
+
 require __DIR__.'/../public/index.php';

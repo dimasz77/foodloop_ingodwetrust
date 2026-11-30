@@ -62,7 +62,7 @@ class ReportController extends Controller
             'delivery' => 'nullable|in:Diantar,Self-pickup', 'description' => 'nullable|string|max:500',
             'portions' => 'nullable|integer|min:1|max:5000', 'weight_kg' => 'nullable|numeric|min:0.1|max:5000',
             'expires_at' => 'required|date|after:now', 'lat' => 'required|numeric|between:-90,90', 'lng' => 'required|numeric|between:-180,180',
-            'photo' => 'nullable|image|max:5120',
+            'photo' => 'nullable|image|max:4096',
             'q1' => 'required|in:y,n', 'q2' => 'required|in:y,n', 'q3' => 'required|in:y,n', 'q4' => 'required|in:y,n',
         ]);
         if (! $r->filled('portions') && ! $r->filled('weight_kg')) {
@@ -142,7 +142,7 @@ class ReportController extends Controller
                 break;
             case 'complete':
                 abort_unless($report->recipient_id == $u->id, 403, 'Hanya penerima yang mengklaim yang dapat menyelesaikan.');
-                $v = $r->validate(['proof' => 'required|image|max:5120', 'note' => 'nullable|string|max:200'], ['proof.required' => 'Unggah foto bukti serah terima.']);
+                $v = $r->validate(['proof' => 'required|image|max:4096', 'note' => 'nullable|string|max:200'], ['proof.required' => 'Unggah foto bukti serah terima.']);
                 if (in_array($report->status, ['claimed', 'on_the_way'])) {
                     $report->update(['status' => 'delivered', 'delivered_at' => now(), 'proof_path' => $r->file('proof')->store('proofs', config('filesystems.media_disk', 'public')), 'thank_note' => $v['note'] ?? null]);
 
