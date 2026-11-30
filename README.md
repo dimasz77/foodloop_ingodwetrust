@@ -226,18 +226,18 @@ DB_PASSWORD=
 
 ## 8. Deploy ke Vercel
 
-Konfigurasinya ada di `vercel.json` dan `api/index.php` (PHP 8.4 lewat `vercel-php`).
+Aplikasi berjalan sebagai container (FrankenPHP, PHP 8.4) lewat `Dockerfile`, `Caddyfile`, `docker/php.ini`, dan `vercel.json`. Runtime `vercel-php` tidak dipakai karena crash di Vercel sejak Agustus 2026 ([vercel-community/php#650](https://github.com/vercel-community/php/issues/650)).
 
 **Layanan yang dibutuhkan:** PostgreSQL (mis. Neon), penyimpanan S3-compatible dengan bucket publik (mis. Supabase Storage atau Cloudflare R2), dan SMTP untuk email verifikasi. SQLite dan penyimpanan lokal tidak bisa dipakai karena filesystem Vercel tidak permanen.
 
-1. **Isi database** dari laptop (PowerShell, tanpa mengubah `.env`):
+1. **Isi database** dari laptop (PowerShell, tanpa mengubah `.env`). Pakai alamat Neon **tanpa `-pooler`**, juga untuk `DB_URL` di Vercel. Jika timeout, jaringan memblokir port 5432; coba hotspot HP:
    ```powershell
    $env:DB_CONNECTION="pgsql"; $env:DB_URL="postgresql://USER:PASS@HOST/DB?sslmode=require"
    php artisan migrate --seed --force
    Remove-Item Env:DB_CONNECTION, Env:DB_URL
    ```
 2. **Build & push:** `npm run build`, lalu commit (termasuk `public/build`) dan push. Vercel tidak menjalankan build sendiri.
-3. **Import repo** di vercel.com → Add New → Project → Framework **Other**.
+3. **Import repo** di vercel.com → Add New → Project. Preset **Container** dipilih otomatis oleh `vercel.json`.
 4. **Isi Environment Variables** sesuai `.env.example`. Yang wajib:
 
    | Variabel | Isi |
