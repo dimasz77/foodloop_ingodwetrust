@@ -1,7 +1,10 @@
 @extends('layout')
 @section('title','Masuk')
 @section('content')
-@php $demo = str_ends_with((string) request('demo'), '@foodloop.test') ? request('demo') : null; @endphp
+@php
+  $allowDemo = ! app()->isProduction() || config('app.demo_login');
+  $demo = $allowDemo && str_ends_with((string) request('demo'), '@foodloop.test') ? request('demo') : null;
+@endphp
 <x-account-shell title="Masuk" subtitle="Masuk untuk melaporkan surplus, mengklaim makanan, dan melihat dampak yang telah Anda berikan.">
  <form method="POST" action="{{ route('login') }}" class="mx-auto max-w-3xl" @submit="busy=true"
   x-data="{caps:false,email:@js(old('email', $demo ?? '')),pw:@js($demo ? 'password' : ''),show:false,busy:false}">@csrf
@@ -24,7 +27,10 @@
     <p x-show="caps" x-cloak class="hint !text-amber-700">⚠ Caps Lock aktif</p></div>
   </div>
 
-  <label class="mt-5 flex items-center gap-2 text-sm"><input type="checkbox" name="remember" class="h-4 w-4 accent-moss"> Ingat saya di perangkat ini</label>
+  <div class="mt-5 flex flex-wrap items-center justify-between gap-2 text-sm">
+   <label class="flex items-center gap-2"><input type="checkbox" name="remember" class="h-4 w-4 accent-moss"> Ingat saya di perangkat ini</label>
+   <a class="font-bold text-moss underline underline-offset-2" href="{{ route('password.request') }}">Lupa kata sandi?</a>
+  </div>
 
   <div class="mt-10 flex flex-col items-center gap-4">
    <button class="btn w-full max-w-md bg-[#173a39] py-3.5 text-sm normal-case tracking-normal" :disabled="busy">
@@ -33,6 +39,7 @@
    <p class="text-sm text-slate-600">Belum punya akun? <a class="font-bold text-moss underline underline-offset-2" href="{{ route('register') }}">Daftar sekarang</a></p>
   </div>
 
+  @if($allowDemo)
   <div class="mx-auto mt-10 max-w-2xl rounded-2xl bg-white p-4 text-xs text-slate-600 shadow-sm ring-1 ring-black/5">
    <p class="text-center"><b class="text-slate-800">Coba akun demo</b> · kata sandi <code class="rounded bg-slate-100 px-1.5 py-0.5 font-bold">password</code></p>
    <div class="mt-3 grid gap-2 sm:grid-cols-3">
@@ -41,6 +48,7 @@
     @endforeach
    </div>
   </div>
+  @endif
  </form>
 </x-account-shell>
 @endsection

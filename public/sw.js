@@ -1,8 +1,8 @@
 /* FoodLoop service worker: halaman offline + cache aset statis. */
-const VERSION = 'foodloop-v1';
+const VERSION = 'foodloop-v2';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/favicon.svg', '/icons/icon-192.png', '/manifest.webmanifest'];
-const STATIC_HOSTS = ['cdn.tailwindcss.com', 'cdn.jsdelivr.net', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+const STATIC_HOSTS = ['unpkg.com'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -29,8 +29,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Aset statis (CDN, font, ikon): cache dulu agar cepat, perbarui di latar belakang.
-  if (STATIC_HOSTS.includes(url.hostname) || url.pathname.startsWith('/icons/') || url.pathname === '/favicon.svg') {
+  // Aset statis (build Vite, CDN Leaflet, ikon): cache dulu agar cepat, perbarui di latar belakang.
+  if (STATIC_HOSTS.includes(url.hostname) || url.pathname.startsWith('/build/') || url.pathname.startsWith('/icons/') || url.pathname === '/favicon.svg') {
     event.respondWith(
       caches.open(VERSION).then(async (cache) => {
         const cached = await cache.match(request);

@@ -95,7 +95,7 @@
 
 @if($d)
  <section class="card mt-6 grid items-center gap-5 md:grid-cols-[1fr_1.4fr]" data-reveal>
-  @if($r->proof_path)<a href="{{ asset('storage/'.$r->proof_path) }}" target="_blank" class="block overflow-hidden rounded-xl"><img src="{{ asset('storage/'.$r->proof_path) }}" alt="Bukti penyaluran" class="h-48 w-full object-cover transition hover:scale-105"></a>@endif
+  @if($r->proof_url)<a href="{{ $r->proof_url }}" target="_blank" class="block overflow-hidden rounded-xl"><img src="{{ $r->proof_url }}" alt="Bukti penyaluran" class="h-48 w-full object-cover transition hover:scale-105"></a>@endif
   <div><h2 class="text-sm font-extrabold">💌 Pesan dari Penerima</h2>
    @if($r->thank_note)<blockquote class="mt-2 rounded-xl bg-green-50 p-4 text-sm italic text-slate-700">“{{ $r->thank_note }}”</blockquote><p class="mt-1 text-right text-[0.75rem] text-slate-500">— {{ $r->volunteer_name }}, {{ $r->delivered_at?->locale('id')->translatedFormat('d F Y H:i') }}</p>
    @else<p class="mt-2 text-xs text-slate-500">Tersalurkan pada {{ $r->delivered_at?->locale('id')->translatedFormat('d F Y H:i') }}. Terima kasih atas kontribusinya!</p>@endif

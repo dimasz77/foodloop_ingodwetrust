@@ -17,6 +17,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Media Upload Disk
+    |--------------------------------------------------------------------------
+    |
+    | Disk yang digunakan untuk menyimpan unggahan pengguna (avatar, foto
+    | makanan, dan bukti penyaluran). Di lingkungan serverless seperti Vercel,
+    | gunakan "s3" (kompatibel dengan S3, Cloudflare R2, atau Supabase Storage).
+    |
+    */
+
+    'media_disk' => env('MEDIA_DISK', 'public'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |

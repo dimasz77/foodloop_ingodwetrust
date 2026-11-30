@@ -11,23 +11,33 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Akun demo (kata sandi semuanya: password)
+        // Akun demo (kata sandi semuanya: password) — idempotent untuk PostgreSQL/SQLite
         $prov = [];
-        foreach ([['SMILEY Restaurant', 'smiley'], ['Italy Restaurant', 'italy'], ['Sun Hotel', 'sunhotel'], ['Bakery Delight', 'bakery'], ['Katering Berkah', 'katering']] as [$n, $e]) {
-            $prov[$n] = User::create(['name' => $n, 'organization' => $n, 'email' => "$e@foodloop.test", 'password' => 'password', 'role' => 'provider', 'phone' => '081200000'.count($prov)]);
+        foreach ([['SMILEY Restaurant', 'smiley'], ['Italy Restaurant', 'italy'], ['Sun Hotel', 'sunhotel'], ['Bakery Delight', 'bakery'], ['Katering Berkah', 'katering']] as $idx => [$n, $e]) {
+            $prov[$n] = User::updateOrCreate(
+                ['email' => "$e@foodloop.test"],
+                ['name' => $n, 'organization' => $n, 'password' => 'password', 'role' => 'provider', 'phone' => '081200000'.$idx, 'email_verified_at' => now()]
+            );
         }
         $rec = [
-            User::create(['name' => 'Budiman Pekerti', 'organization' => 'Relawan FoodLoop', 'email' => 'relawan@foodloop.test', 'password' => 'password', 'role' => 'recipient', 'phone' => '081311111111']),
-            User::create(['name' => 'Panti Asuhan Kasih', 'organization' => 'Panti Asuhan Kasih', 'email' => 'panti@foodloop.test', 'password' => 'password', 'role' => 'recipient', 'phone' => '081322222222']),
+            User::updateOrCreate(['email' => 'relawan@foodloop.test'], ['name' => 'Budiman Pekerti', 'organization' => 'Relawan FoodLoop', 'password' => 'password', 'role' => 'recipient', 'phone' => '081311111111', 'email_verified_at' => now()]),
+            User::updateOrCreate(['email' => 'panti@foodloop.test'], ['name' => 'Panti Asuhan Kasih', 'organization' => 'Panti Asuhan Kasih', 'password' => 'password', 'role' => 'recipient', 'phone' => '081322222222', 'email_verified_at' => now()]),
         ];
-        $processor = User::create(['name' => 'BSF Farm Tangerang', 'organization' => 'BSF Farm Tangerang', 'email' => 'bsf@foodloop.test', 'password' => 'password', 'role' => 'processor', 'phone' => '081333333333']);
+        $processor = User::updateOrCreate(
+            ['email' => 'bsf@foodloop.test'],
+            ['name' => 'BSF Farm Tangerang', 'organization' => 'BSF Farm Tangerang', 'password' => 'password', 'role' => 'processor', 'phone' => '081333333333', 'email_verified_at' => now()]
+        );
 
         foreach ([
             ['Panti Asuhan Kasih', 'layak', 'Jakarta Selatan', -6.2600, 106.8100], ['Panti Jompo Sejahtera', 'layak', 'Jakarta Timur', -6.2300, 106.9000],
             ['Dapur Umum Warga Tangerang', 'layak', 'Tangerang', -6.1800, 106.6300], ['BSF Farm Tangerang', 'organik', 'Tangerang', -6.2000, 106.6500],
             ['Komposter Bekasi', 'organik', 'Bekasi', -6.2500, 106.9900], ['Rumah Kompos Depok', 'organik', 'Depok', -6.3900, 106.8200],
         ] as [$n, $t, $a, $la, $ln]) {
-            Partner::create(['name' => $n, 'type' => $t, 'address' => $a, 'lat' => $la, 'lng' => $ln]);
+            Partner::firstOrCreate(['name' => $n], ['type' => $t, 'address' => $a, 'lat' => $la, 'lng' => $ln]);
+        }
+
+        if (Report::count() > 0) {
+            return;
         }
 
         foreach ([ // judul, penyedia, kategori, porsi, kg, jam sisa, lat, lng, status

@@ -5,9 +5,12 @@ namespace Tests\Feature;
 use App\Models\Partner;
 use App\Models\Report;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class FoodLoopFlowTest extends TestCase
@@ -75,7 +78,7 @@ class FoodLoopFlowTest extends TestCase
             'role' => 'recipient', 'name' => 'Sari', 'organization' => 'Dapur Umum', 'email' => 'sari@example.test',
             'password' => 'rahasia', 'password_confirmation' => 'rahasia', 'lat' => -6.3, 'lng' => 106.8,
             'avatar' => UploadedFile::fake()->image('sari.png', 200, 200),
-        ])->assertRedirect(route('map'));
+        ])->assertRedirect(route('verification.notice'));
 
         $user = User::where('email', 'sari@example.test')->first();
         $this->assertEqualsWithDelta(-6.3, $user->lat, 0.0001);
@@ -183,7 +186,7 @@ class FoodLoopFlowTest extends TestCase
         $this->post(route('register'), [
             'role' => 'processor', 'name' => 'Rina', 'organization' => 'Rumah Kompos', 'email' => 'rina@example.test',
             'password' => 'rahasia', 'password_confirmation' => 'rahasia',
-        ])->assertRedirect(route('map'));
+        ])->assertRedirect(route('verification.notice'));
 
         $this->assertSame('processor', User::where('email', 'rina@example.test')->value('role'));
     }
@@ -220,9 +223,85 @@ class FoodLoopFlowTest extends TestCase
         $this->actingAs($provider)->get(route('history'))->assertOk()->assertSee('Langkah Pertama')->assertSee('Pemula Peduli');
     }
 
+    public function test_expired_food_auto_reroutes_before_claim(): void
+    {
+        $report = $this->makeReport(User::factory()->provider()->create(), ['expires_at' => now()->subMinute()]);
+
+        $this->actingAs(User::factory()->recipient()->create())->post(route('report.act', [$report, 'claim']))->assertForbidden();
+        $this->assertSame('organik', $report->fresh()->category);
+        $this->assertTrue($report->fresh()->rerouted);
+
+        $processor = User::factory()->create(['role' => 'processor', 'organization' => 'BSF Farm']);
+        $this->actingAs($processor)->post(route('report.act', [$report, 'claim']))->assertRedirect(route('status', ['id' => $report->id]));
+    }
+
     public function test_whatsapp_url_normalizes_local_numbers(): void
     {
         $this->assertSame('https://wa.me/6281200000', (new User(['phone' => '0812-000-00']))->whatsappUrl());
         $this->assertNull((new User(['phone' => null]))->whatsappUrl());
+    }
+
+    public function test_unverified_user_must_verify_email_before_acting(): void
+    {
+        $user = User::factory()->provider()->unverified()->create();
+
+        $this->actingAs($user)->get(route('report.create'))->assertRedirect(route('verification.notice'));
+
+        $verifyUrl = URL::temporarySignedRoute('verification.verify', now()->addMinutes(30), [
+            'id' => $user->id,
+            'hash' => sha1($user->email),
+        ]);
+
+        $this->actingAs($user)->get($verifyUrl)->assertRedirect(route('status'));
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+    }
+
+    public function test_password_reset_flow_updates_password(): void
+    {
+        $user = User::factory()->provider()->create();
+        $token = Password::createToken($user);
+
+        $this->post(route('password.update'), [
+            'token' => $token,
+            'email' => $user->email,
+            'password' => 'baru12345',
+            'password_confirmation' => 'baru12345',
+        ])->assertRedirect(route('login'));
+
+        $this->post(route('login'), ['email' => $user->email, 'password' => 'baru12345'])
+            ->assertRedirect(route('status'));
+    }
+
+    public function test_login_is_rate_limited(): void
+    {
+        for ($i = 0; $i < 6; $i++) {
+            $this->post('/login', ['email' => 'none@example.test', 'password' => 'wrong']);
+        }
+
+        $this->post('/login', ['email' => 'none@example.test', 'password' => 'wrong'])
+            ->assertStatus(429);
+    }
+
+    public function test_cron_auto_reroute_requires_secret_and_reroutes_expired_reports(): void
+    {
+        config(['app.cron_secret' => 'rahasia-cron']);
+        $report = $this->makeReport(User::factory()->provider()->create(), ['expires_at' => now()->subMinute()]);
+
+        $this->getJson(route('cron.auto-reroute'))->assertForbidden();
+
+        $this->withToken('rahasia-cron')->getJson(route('cron.auto-reroute'))
+            ->assertOk()
+            ->assertJsonPath('rerouted', 1);
+
+        $this->assertSame('organik', $report->fresh()->category);
+    }
+
+    public function test_seeder_is_idempotent(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $counts = [User::count(), Partner::count(), Report::count()];
+
+        $this->seed(DatabaseSeeder::class);
+        $this->assertSame($counts, [User::count(), Partner::count(), Report::count()]);
     }
 }

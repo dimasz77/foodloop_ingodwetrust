@@ -12,7 +12,7 @@ class ReportController extends Controller
 {
     public function map(Request $r)
     {
-        Report::autoReroute();
+        Report::autoRerouteThrottled();
 
         return view('map', [
             'pins' => $this->activePins(),
@@ -26,9 +26,22 @@ class ReportController extends Controller
     /** Data pin terbaru untuk pembaruan peta secara berkala (polling). */
     public function pins()
     {
-        Report::autoReroute();
+        Report::autoRerouteThrottled();
 
         return response()->json(['pins' => $this->activePins(), 'updated_at' => now()->toIso8601String()]);
+    }
+
+    /** Endpoint aman untuk Vercel Cron / external cron agar tidak membebani request pengguna. */
+    public function autoRerouteCron(Request $r)
+    {
+        $secret = (string) config('app.cron_secret');
+        $provided = $r->bearerToken() ?: (string) $r->query('secret', '');
+        abort_unless($secret !== '' && hash_equals($secret, $provided), 403, 'Unauthorized cron request.');
+
+        return response()->json([
+            'rerouted' => Report::autoReroute(),
+            'ran_at' => now()->toIso8601String(),
+        ]);
     }
 
     private function activePins()
@@ -68,7 +81,7 @@ class ReportController extends Controller
             'provider_name' => $v['provider_name'], 'title' => $v['title'], 'description' => $desc ?: null,
             'category' => $cat, 'urgent' => $cat === 'layak' && $exp->lt(now()->addHours(2)),
             'portions' => $por, 'weight_kg' => $kg, 'expires_at' => $exp, 'lat' => $v['lat'], 'lng' => $v['lng'],
-            'partner_id' => $p?->id, 'provider_id' => auth()->id(), 'photo_path' => $r->file('photo')?->store('photos', 'public'),
+            'partner_id' => $p?->id, 'provider_id' => auth()->id(), 'photo_path' => $r->file('photo')?->store('photos', config('filesystems.media_disk', 'public')),
         ]);
 
         return redirect()->route('status', ['id' => $report->id])->with('ok', 'Laporan terkirim. Jalur: '.($cat === 'layak' ? 'Human-First' : 'Earth-First').'.');
@@ -83,7 +96,6 @@ class ReportController extends Controller
 
     public function status(Request $r)
     {
-        Report::autoReroute();
         [$col, $id] = $this->scope();
         $with = ['partner', 'provider', 'recipient'];
         $active = Report::with($with)->where($col, $id)->where('status', '!=', 'delivered')->latest()->get();
@@ -110,6 +122,8 @@ class ReportController extends Controller
         $u = $r->user();
         switch ($action) {
             case 'claim':
+                Report::autoReroute();
+                $report->refresh();
                 abort_unless($u->canClaim($report), 403, $report->category === 'layak'
                     ? 'Makanan layak konsumsi hanya dapat diklaim oleh Penerima Makanan.'
                     : 'Sisa organik hanya dapat diklaim oleh Mitra Pengolah Organik.');
@@ -130,7 +144,7 @@ class ReportController extends Controller
                 abort_unless($report->recipient_id == $u->id, 403, 'Hanya penerima yang mengklaim yang dapat menyelesaikan.');
                 $v = $r->validate(['proof' => 'required|image|max:5120', 'note' => 'nullable|string|max:200'], ['proof.required' => 'Unggah foto bukti serah terima.']);
                 if (in_array($report->status, ['claimed', 'on_the_way'])) {
-                    $report->update(['status' => 'delivered', 'delivered_at' => now(), 'proof_path' => $r->file('proof')->store('proofs', 'public'), 'thank_note' => $v['note'] ?? null]);
+                    $report->update(['status' => 'delivered', 'delivered_at' => now(), 'proof_path' => $r->file('proof')->store('proofs', config('filesystems.media_disk', 'public')), 'thank_note' => $v['note'] ?? null]);
 
                     return redirect()->route('status', ['id' => $report->id])->with('ok', 'Penyaluran selesai! Terima kasih telah menyelamatkan '.$report->portions.' porsi. 🎉');
                 }

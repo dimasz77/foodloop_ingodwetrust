@@ -1,0 +1,338 @@
+{
+  "url": "http://127.0.0.1:8000/",
+  "fetchTime": "2026-11-30T04:46:12.476Z",
+  "formFactor": "desktop",
+  "scores": {
+    "performance": 0.95,
+    "accessibility": 0.97,
+    "best-practices": 0.81,
+    "seo": 1,
+    "agentic-browsing": 1
+  },
+  "metrics": {
+    "first-contentful-paint": {
+      "displayValue": "0.6 s",
+      "numericValue": 638.1308,
+      "numericUnit": "millisecond",
+      "score": 0.98
+    },
+    "largest-contentful-paint": {
+      "displayValue": "1.5 s",
+      "numericValue": 1458.33295,
+      "numericUnit": "millisecond",
+      "score": 0.82
+    },
+    "total-blocking-time": {
+      "displayValue": "0 ms",
+      "numericValue": 0,
+      "numericUnit": "millisecond",
+      "score": 1
+    },
+    "cumulative-layout-shift": {
+      "displayValue": "0",
+      "numericValue": 0.0001446031276497254,
+      "numericUnit": "unitless",
+      "score": 1
+    },
+    "speed-index": {
+      "displayValue": "0.8 s",
+      "numericValue": 776.9367083337463,
+      "numericUnit": "millisecond",
+      "score": 0.99
+    },
+    "interactive": {
+      "displayValue": "1.5 s",
+      "numericValue": 1458.33295,
+      "numericUnit": "millisecond",
+      "score": 0.99
+    }
+  },
+  "failures": {
+    "performance": [
+      {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "score": 0.98,
+        "displayValue": "0.6 s",
+        "example": null
+      },
+      {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "score": 0.82,
+        "displayValue": "1.5 s",
+        "example": null
+      },
+      {
+        "id": "speed-index",
+        "title": "Speed Index",
+        "score": 0.99,
+        "displayValue": "0.8 s",
+        "example": null
+      },
+      {
+        "id": "cache-insight",
+        "title": "Use efficient cache lifetimes",
+        "score": 0,
+        "displayValue": "Est savings of 210 KiB",
+        "example": {
+          "url": "http://127.0.0.1:8000/images/fitur.jpg",
+          "cacheLifetimeMs": 0,
+          "totalBytes": 120331,
+          "wastedBytes": 120331
+        }
+      },
+      {
+        "id": "document-latency-insight",
+        "title": "Document request latency",
+        "score": 0.5,
+        "displayValue": "Est savings of 36 KiB",
+        "example": null
+      },
+      {
+        "id": "image-delivery-insight",
+        "title": "Improve image delivery",
+        "score": 0.5,
+        "displayValue": "Est savings of 8 KiB",
+        "example": {
+          "node": {
+            "type": "node",
+            "lhId": "page-7-VIDEO",
+            "path": "1,HTML,1,BODY,2,MAIN,2,SECTION,0,DIV,0,VIDEO",
+            "selector": "main#main > section#fitur > div.absolute > video.h-full",
+            "boundingRect": {
+              "top": 1332,
+              "bottom": 1880,
+              "left": 0,
+              "right": 1335,
+              "width": 1335,
+              "height": 548
+            },
+            "snippet": "<video class=\"h-full w-full object-cover\" style=\"object-position: center\" muted=\"\" loop=\"\" playsinline=\"\" preload=\"none\" poster=\"http://127.0.0.1:8000/images/fitur.jpg\" disablepictureinpicture=\"\">",
+            "nodeLabel": "main#main > section#fitur > div.absolute > video.h-full"
+          },
+          "url": "http://127.0.0.1:8000/images/fitur.jpg",
+          "totalBytes": 120184,
+          "wastedBytes": 8103,
+          "subItems": {
+            "type": "subitems",
+            "items": [
+              {
+                "reason": "Using a modern image format (WebP, AVIF) or increasing the image compression could improve this image’s download size",
+                "wastedBytes": 8103
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "network-dependency-tree-insight",
+        "title": "Network dependency tree",
+        "score": 0,
+        "example": {
+          "type": "list-section",
+          "value": {
+            "type": "network-tree",
+            "chains": {
+              "1E2F592BE5F9802B65DF40A2B89C73CA": {
+                "url": "http://127.0.0.1:8000/",
+                "navStartToEndTime": 106,
+                "transferSize": 56277,
+                "isLongest": true,
+                "children": {
+                  "25312.3": {
+                    "url": "http://[::1]:5173/@vite/client",
+                    "navStartToEndTime": 126,
+                    "transferSize": 224248,
+                    "isLongest": true,
+                    "children": {
+                      "25312.41": {
+                        "url": "http://127.0.0.1:8000/_boost/browser-logs",
+                        "navStartToEndTime": 493,
+                        "transferSize": 208,
+                        "isLongest": true,
+                        "children": {}
+                      },
+                      "25312.15": {
+                        "url": "http://[::1]:5173/node_modules/vite/dist/client/env.mjs",
+                        "navStartToEndTime": 130,
+                        "transferSize": 3680,
+                        "children": {}
+                      }
+                    }
+                  },
+                  "25312.2": {
+                    "url": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
+                    "navStartToEndTime": 191,
+                    "transferSize": 1114,
+                    "children": {
+                      "25312.22": {
+                        "url": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yygg_vb.woff2",
+                        "navStartToEndTime": 389,
+                        "transferSize": 27814,
+                        "children": {}
+                      }
+                    }
+                  },
+                  "25312.5": {
+                    "url": "http://[::1]:5173/resources/js/app.js",
+                    "navStartToEndTime": 126,
+                    "transferSize": 1710,
+                    "children": {
+                      "25312.16": {
+                        "url": "http://[::1]:5173/node_modules/.vite/deps/alpinejs.js?v=a8207371",
+                        "navStartToEndTime": 141,
+                        "transferSize": 397769,
+                        "children": {}
+                      }
+                    }
+                  },
+                  "25312.14": {
+                    "url": "http://127.0.0.1:8000/manifest.webmanifest",
+                    "navStartToEndTime": 118,
+                    "transferSize": 1207,
+                    "children": {}
+                  },
+                  "25312.4": {
+                    "url": "http://[::1]:5173/resources/css/app.css",
+                    "navStartToEndTime": 116,
+                    "transferSize": 139157,
+                    "children": {}
+                  }
+                }
+              }
+            },
+            "longestChain": {
+              "duration": 493
+            }
+          }
+        }
+      },
+      {
+        "id": "render-blocking-insight",
+        "title": "Render-blocking requests",
+        "score": 0,
+        "displayValue": "Est savings of 340 ms",
+        "example": {
+          "url": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
+          "totalBytes": 1114,
+          "wastedMs": 316
+        }
+      },
+      {
+        "id": "interactive",
+        "title": "Time to Interactive",
+        "score": 0.99,
+        "displayValue": "1.5 s",
+        "example": null
+      },
+      {
+        "id": "unminified-css",
+        "title": "Minify CSS",
+        "score": 0,
+        "displayValue": "Est savings of 28 KiB",
+        "example": {
+          "url": "http://[::1]:5173/resources/css/app.css",
+          "totalBytes": 139157,
+          "wastedBytes": 28465,
+          "wastedPercent": 20.45536344135558
+        }
+      },
+      {
+        "id": "unminified-javascript",
+        "title": "Minify JavaScript",
+        "score": 0,
+        "displayValue": "Est savings of 488 KiB",
+        "example": {
+          "url": "http://[::1]:5173/node_modules/.vite/deps/alpinejs.js?v=a8207371",
+          "totalBytes": 397457,
+          "wastedBytes": 303519,
+          "wastedPercent": 76.36524202618145
+        }
+      },
+      {
+        "id": "unused-javascript",
+        "title": "Reduce unused JavaScript",
+        "score": 0,
+        "displayValue": "Est savings of 84 KiB",
+        "example": {
+          "url": "http://[::1]:5173/node_modules/.vite/deps/alpinejs.js?v=a8207371",
+          "totalBytes": 397457,
+          "wastedBytes": 59765,
+          "wastedPercent": 15.036846753233682,
+          "subItems": {
+            "type": "subitems",
+            "items": [
+              {
+                "source": "…",
+                "sourceBytes": 105708,
+                "sourceWastedBytes": 56575
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "accessibility": [
+      {
+        "id": "color-contrast",
+        "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+        "score": 0,
+        "example": {
+          "node": {
+            "type": "node",
+            "lhId": "1-0-SPAN",
+            "path": "1,HTML,1,BODY,2,MAIN,6,SECTION,1,DIV,1,UL,0,LI,2,SPAN",
+            "selector": "div.card > ul.mt-3 > li.flex > span.shrink-0",
+            "boundingRect": {
+              "top": 2891,
+              "bottom": 2906,
+              "left": 1132,
+              "right": 1207,
+              "width": 74,
+              "height": 15
+            },
+            "snippet": "<span class=\"shrink-0 text-[0.6875rem] text-slate-400\">",
+            "nodeLabel": "3 jam yang lalu",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          "subItems": {
+            "type": "subitems",
+            "items": [
+              {
+                "relatedNode": {
+                  "type": "node",
+                  "lhId": "1-1-DIV",
+                  "path": "1,HTML,1,BODY,2,MAIN,6,SECTION,1,DIV",
+                  "selector": "body.bg-cream > main#main > section.mx-auto > div.card",
+                  "boundingRect": {
+                    "top": 2817,
+                    "bottom": 3197,
+                    "left": 684,
+                    "right": 1228,
+                    "width": 544,
+                    "height": 380
+                  },
+                  "snippet": "<div class=\"card\" data-reveal=\"\">",
+                  "nodeLabel": "Aktivitas Terbaru\nLangsung\nNasi kotak acara kampus\nSMILEY Restaurant · Menunggu…"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "best-practices": [
+      {
+        "id": "is-on-https",
+        "title": "Does not use HTTPS",
+        "score": 0,
+        "displayValue": "5 insecure requests found",
+        "example": {
+          "url": "http://[::1]:5173/@vite/client",
+          "resolution": "Allowed"
+        }
+      }
+    ]
+  }
+}

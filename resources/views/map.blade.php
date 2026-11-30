@@ -12,7 +12,7 @@
  @endunless @endauth
 </x-page-hero>
 
-<section class="pull-up mx-auto max-w-6xl px-4">
+<section class="mx-auto mt-6 max-w-6xl px-4 pb-20">
  <div class="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-2.5 shadow-xl ring-1 ring-black/5" role="search" aria-label="Filter makanan">
   <div class="relative min-w-[12rem] flex-1"><svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
    <input id="q" type="search" class="inp pl-9 pr-10" placeholder="Cari jenis makanan atau penyedia…" aria-label="Cari makanan atau penyedia" aria-keyshortcuts="/"><kbd class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 sm:block" title="Tekan / untuk mencari">/</kbd></div>
@@ -26,6 +26,7 @@
   <div class="relative overflow-hidden rounded-2xl ring-1 ring-black/10">
    <div id="map" class="h-[420px] md:h-[480px]" role="application" aria-label="Peta makanan surplus"></div>
    <button id="me" type="button" class="absolute right-3 top-3 z-[500] rounded-lg bg-white px-3 py-2 text-xs font-bold shadow transition hover:bg-slate-50" aria-label="Pusatkan ke lokasi saya">🎯 Lokasi saya</button>
+   <p id="geo-msg" hidden role="status" class="absolute right-3 top-14 z-[500] max-w-[220px] rounded-lg bg-slate-900/90 px-3 py-2 text-[0.6875rem] font-semibold text-white shadow-lg"></p>
    <div class="absolute bottom-3 left-3 z-[500] rounded-lg bg-white/95 p-2 text-[0.6875rem] shadow"><b>LEGENDA</b><br><i class="mr-1 inline-block h-2 w-2 rounded-full bg-[#047857]"></i>Layak Konsumsi<br><i class="mr-1 inline-block h-2 w-2 rounded-full bg-[#f59e0b]"></i>Sisa Organik (Kompos)<br><i class="mr-1 inline-block h-2 w-2 rounded-full bg-[#dc2626]"></i>Segera Kedaluwarsa<br>🏠 Mitra penerima · ♻️ Pengolah organik</div>
   </div>
   <aside class="flex max-h-[480px] flex-col rounded-2xl bg-white shadow-sm ring-1 ring-black/5" aria-label="Daftar makanan">
@@ -40,14 +41,6 @@
   <p><b>3. Jemput &amp; salurkan</b>, kemudian unggah foto bukti. Berubah pikiran? Anda bisa <b>membatalkan klaim</b> kapan saja sebelum selesai.</p>
   <p>Pintasan: tekan <kbd>/</kbd> untuk langsung mencari, <kbd>Esc</kbd> untuk mengosongkan pencarian.</p>
  </x-help>
-</section>
-
-<section class="relative isolate overflow-hidden bg-[#143a2c] py-16 text-white" data-reveal>
- <div class="absolute inset-0 -z-10 bg-gradient-to-b from-[#1f4b4a] to-[#0c1f19]"><x-contour /></div>
- <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4">
-  <div class="max-w-xl"><p class="sec !text-lime-300"><span class="h-[3px] w-8 rounded bg-lime-300"></span>Jaringan Relawan</p><h2 class="mt-3 text-3xl font-extrabold leading-tight">Relawan Terverifikasi. Penjemputan Lebih Cepat.</h2><p class="mt-3 text-sm text-white/75">Setiap laporan terhubung dengan relawan dan panti terdekat agar makanan sampai tepat waktu, aman, dan tepat sasaran.</p></div>
-  @guest<a class="btn btn-lime px-6 py-3 text-sm" href="{{ route('register', ['role' => 'recipient']) }}">Daftar sebagai Penerima</a>@endguest
- </div>
 </section>
 
 @push('scripts')<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -81,7 +74,12 @@ function draw(){layer.clearLayers();const list=filtered();
  $('list').querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.id,true)))}
 
 function setUser(){userM&&userM.remove();userM=L.marker([user.lat,user.lng],{icon:L.divIcon({className:'fl-pin',iconSize:[18,18],iconAnchor:[9,9],html:'<span class="relative block h-[18px] w-[18px]"><span class="absolute inset-0 animate-ring rounded-full bg-blue-500"></span><span class="relative block h-full w-full rounded-full border-[3px] border-white bg-blue-600 shadow"></span></span>'})}).addTo(map).bindTooltip('Lokasi Anda');draw()}
-function locate(fly){navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{user={lat:p.coords.latitude,lng:p.coords.longitude};setUser();fly&&map.flyTo([user.lat,user.lng],13)},()=>{fly&&map.flyTo([user.lat,user.lng],12)})}
+function showGeoMsg(msg){const el=$('geo-msg');if(!el)return;el.textContent=msg;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,5000)}
+function locate(fly){
+ if(!navigator.geolocation){fly&&showGeoMsg('Browser tidak mendukung Geolocation.');return}
+ navigator.geolocation.getCurrentPosition(p=>{user={lat:p.coords.latitude,lng:p.coords.longitude};setUser();fly&&map.flyTo([user.lat,user.lng],13)},err=>{
+  if(fly){showGeoMsg(err.code===1?'Izin lokasi ditolak. Pastikan situs diakses via HTTPS dan izinkan lokasi.':'Gagal mendeteksi lokasi saat ini.');map.flyTo([user.lat,user.lng],12)}
+ },{enableHighAccuracy:true,timeout:10000})}
 $('me').addEventListener('click',()=>locate(true));
 
 function act(p,a,l,cls=''){return `<form method="POST" action="${base}/${p.id}/${a}" class="mt-2"><input type="hidden" name="_token" value="${csrf}"><button class="btn w-full ${cls}">${l}</button></form>`}
@@ -149,12 +147,12 @@ function notifyNew(){
  if(!notifOn())return;
  fresh.slice(0,3).forEach(p=>{const n=new Notification((p.urgent?'⏱ Darurat: ':'Baru: ')+p.title,{body:`${p.provider} · ${dist(km(user.lat,user.lng,p.lat,p.lng))} · ${p.portions?p.portions+' porsi':p.kg+' kg'}`,icon:'{{ asset('icons/icon-192.png') }}',tag:'fl-'+p.id});n.onclick=()=>{window.focus();pick(p.id,true);n.close()}});
 }
-async function refresh(){try{const r=await fetch(pinsUrl,{headers:{Accept:'application/json'}});if(!r.ok)return;const j=await r.json();pins=j.pins;notifyNew();
+async function refresh(){try{const r=await fetch(pinsUrl,{headers:{Accept:'application/json'}});if(!r.ok){$('upd').textContent='Gagal memuat pembaruan, mencoba lagi…';return}const j=await r.json();pins=j.pins;notifyNew();
  $('upd').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
  const p=pins.find(x=>x.id==sel);
  if(sel&&!p){sel=null;$('det').innerHTML='<div class="card text-xs text-slate-500">Makanan yang Anda lihat sudah tidak tersedia.</div>';routes.forEach(r=>r.remove())}
  else if(p&&p.status+p.claimedByMe!==lastSig&&!$('det').contains(document.activeElement))pick(sel);
- draw()}catch(e){}}
+ draw()}catch(e){$('upd').textContent='Koneksi terganggu, mencoba lagi…'}}
 /* Tab aktif: tiap 30 detik. Tab di latar belakang: tiap 60 detik hanya jika notifikasi aktif. */
 let ticks=0;setInterval(()=>{ticks++;if(document.visibilityState==='visible'||(notifOn()&&ticks%2===0))refresh()},30000);
 

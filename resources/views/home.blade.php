@@ -1,5 +1,8 @@
 @extends('layout')
 @section('title','Beranda')
+@push('head')
+<link rel="preload" as="image" href="{{ asset('images/hero.jpg') }}" fetchpriority="high">
+@endpush
 @section('content')
 @php
   $role = auth()->user()?->role;
@@ -9,13 +12,12 @@
   $TREE = \App\Services\ImpactCalculator::CO2E_PER_TREE_YEAR;
 @endphp
 
-{{-- HERO: latar video/foto. Taruh public/videos/hero.mp4 (opsional .webm) dan/atau public/images/hero.jpg. --}}
-<section class="relative isolate flex min-h-[calc(100svh-4.5rem)] items-center overflow-hidden bg-[#0c1f19]">
+{{-- HERO: latar video/foto --}}
+<section id="hero-sec" class="relative isolate flex min-h-[calc(100svh-4.5rem)] items-center overflow-hidden bg-[#0c1f19]">
  <x-bg-media name="hero" focus="35% 40%" kenburns />
- <div class="absolute inset-0 -z-10 bg-[#0c1f19]/70 md:bg-transparent md:bg-gradient-to-r md:from-[#0c1f19]/95 md:via-[#0c1f19]/70 md:via-45% md:to-[#0c1f19]/10"></div>
- <div class="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-[#0c1f19]/70 to-transparent"></div>
+ <div class="absolute inset-0 -z-10 bg-[#0c1f19]/65 md:bg-transparent md:bg-gradient-to-r md:from-[#0c1f19]/95 md:via-[#0c1f19]/65 md:via-45% md:to-[#0c1f19]/15"></div>
 
- <div class="mx-auto w-full max-w-6xl px-4 py-16">
+ <div class="relative z-10 mx-auto w-full max-w-6xl px-4 py-16">
   <h1 class="max-w-3xl animate-rise text-[2.7rem] font-extrabold leading-[1.04] tracking-[-0.02em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,.35)] [animation-delay:.1s] sm:text-6xl lg:text-7xl">
    Selamatkan Makanan,<br>Tutup Siklusnya,<br><span class="text-lime-300">Nol ke TPA.</span>
   </h1>
@@ -31,11 +33,25 @@
   </div>
  </div>
 
- <a href="#fitur" class="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-[0.6875rem] font-bold uppercase tracking-[.2em] text-white/70 transition hover:text-white md:flex" aria-label="Gulir ke bawah">Gulir<span class="h-8 w-[2px] overflow-hidden rounded bg-white/20"><span class="block h-3 w-full animate-[scrollcue_1.6s_ease-in-out_infinite] bg-lime-300"></span></span></a>
+</section>
+
+{{-- SIMULATOR DAMPAK --}}
+<section class="bg-gradient-to-br from-[#143a2c] to-[#1f4b4a] px-4 py-14 text-white" x-data="{kg:25}">
+ <div class="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2">
+  <div data-reveal><span class="chip bg-white/15"><x-icon name="hitung" class="h-3.5 w-3.5" /> Simulator Dampak</span><h2 class="mt-2 text-2xl font-extrabold">Berapa dampak dari surplus Anda?</h2><p class="mt-2 text-xs text-white/80">Geser untuk memperkirakan berapa porsi yang bisa disalurkan dan emisi yang dicegah dari makanan yang biasanya terbuang setiap minggu.</p>
+   <label for="sim" class="mt-6 block text-xs font-bold">Surplus per minggu: <span class="text-lg text-lime-300" x-text="kg+' kg'"></span></label>
+   <input id="sim" type="range" min="1" max="200" x-model.number="kg" class="mt-2 w-full accent-lime-400">
+   <div class="flex justify-between text-[0.6875rem] text-white/60"><span>1 kg</span><span>Restoran kecil ~10 kg</span><span>Hotel ~100 kg</span><span>200 kg</span></div></div>
+  <div class="grid grid-cols-2 gap-3" data-reveal>
+   @foreach([["Math.round(kg/$K).toLocaleString('id-ID')", 'porsi / minggu', 'porsi'], ["(kg*$C).toLocaleString('id-ID',{maximumFractionDigits:1})", 'kg CO₂e dicegah', 'co2'], ["Math.round(kg*$C/$CAR).toLocaleString('id-ID')", 'km perjalanan mobil setara', 'mobil'], ["(kg*$C*52/$TREE).toLocaleString('id-ID',{maximumFractionDigits:0})", 'pohon setara / tahun', 'pohon']] as [$expr, $l, $i])
+    <div class="rounded-2xl bg-white/10 p-4 ring-1 ring-white/10 backdrop-blur transition hover:bg-white/15"><span class="grid h-10 w-10 place-items-center rounded-xl bg-lime-300 text-[#0c1f19]"><x-icon :name="$i" class="h-5 w-5" /></span><b class="mt-3 block text-2xl" x-text="{{ $expr }}"></b><div class="text-[0.75rem] text-white/70">{{ $l }}</div></div>
+   @endforeach
+  </div>
+ </div>
 </section>
 
 {{-- TIGA PILAR: foto penuh kedua --}}
-<section id="fitur" class="relative isolate overflow-hidden bg-[#143a2c] py-24 md:py-32">
+<section id="fitur" class="relative isolate scroll-mt-20 overflow-hidden bg-[#143a2c] py-24 pb-40 md:py-32 md:pb-48">
  <x-bg-media name="fitur" overlay="bg-gradient-to-b from-[#0c1f19]/80 via-[#0c1f19]/70 to-[#0c1f19]/85" fallback="bg-gradient-to-b from-[#1f4b4a] to-[#143a2c]" />
  <div class="mx-auto grid max-w-6xl gap-12 px-4 md:grid-cols-3">
   @foreach([
@@ -47,6 +63,17 @@
     <h2 class="mt-5 text-3xl font-extrabold leading-tight text-white drop-shadow md:text-[2rem]">{!! $title !!}</h2>
     <p class="mt-4 text-sm leading-relaxed text-white/75">{!! $desc !!}</p></div>
   @endforeach
+ </div>
+ <div class="home-wave home-wave--features absolute inset-x-0 bottom-0 z-0 h-28 overflow-hidden sm:h-36 md:h-40" aria-hidden="true">
+  <svg class="h-full w-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+   <defs><path id="home-wave-features" d="M-160 44c30 0 58-18 88-18s58 18 88 18 58-18 88-18 58 18 88 18v44h-352z"/></defs>
+   <g class="home-wave__layers">
+    <use href="#home-wave-features" x="48" y="0" fill="#d9f99d"/>
+    <use href="#home-wave-features" x="48" y="3" fill="#bef264"/>
+    <use href="#home-wave-features" x="48" y="5" fill="#a3e635"/>
+    <use href="#home-wave-features" x="48" y="7" fill="#bef264"/>
+   </g>
+  </svg>
  </div>
 </section>
 
@@ -115,32 +142,17 @@
 </section>
 
 {{-- PETA + AKTIVITAS --}}
-<section class="mx-auto mt-16 grid max-w-6xl gap-8 px-4 md:grid-cols-2">
+<section class="mx-auto mt-16 grid max-w-6xl gap-8 px-4 pb-8 md:grid-cols-2">
  <div data-reveal><h2 class="h2">Peta Penyelamatan Interaktif</h2><p class="mt-1 text-xs text-slate-600">Temukan makanan surplus di sekitar Anda dan ambil peran dalam menyelamatkannya.</p>
-  <ul class="mt-4 space-y-3 text-xs">@foreach([['peta', 'Peta real-time', 'Pin diperbarui otomatis setiap 30 detik'], ['filter', 'Filter radius & darurat', 'Fokus pada makanan terdekat yang paling mendesak'], ['whatsapp', 'Kontak WhatsApp langsung', 'Koordinasi penjemputan setelah klaim'], ['bukti', 'Bukti penyaluran', 'Foto serah terima + ucapan terima kasih']] as [$i, $a, $b])<li class="flex gap-3 rounded-xl p-2 transition hover:bg-white hover:shadow-sm"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white text-moss shadow-sm"><x-icon :name="$i" class="h-5 w-5" /></span><span><b>{{ $a }}</b><br><span class="text-slate-500">{{ $b }}</span></span></li>@endforeach</ul>
+  <ul class="mt-4 space-y-3 text-xs">@foreach([['peta', 'Peta real-time', 'Pin diperbarui otomatis setiap 30 detik'], ['filter', 'Filter radius & darurat', 'Fokus pada makanan terdekat yang paling mendesak'], ['whatsapp', 'Kontak WhatsApp langsung', 'Koordinasi penjemputan setelah klaim'], ['bukti', 'Bukti penyaluran', 'Foto serah terima + ucapan terima kasih']] as [$i, $a, $b])<li class="flex gap-3 rounded-xl p-2 transition hover:bg-white hover:shadow-sm"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white text-moss shadow-sm"><x-icon :name="$i" class="h-5 w-5" /></span><span><b>{{ $a }}</b><br><span class="text-slate-600">{{ $b }}</span></span></li>@endforeach</ul>
   <a class="btn mt-4" href="{{ route('map') }}">Buka Peta Sekarang ›</a></div>
  <div class="card" data-reveal><div class="flex items-center justify-between"><h3 class="text-sm font-extrabold">Aktivitas Terbaru</h3><span class="chip bg-green-100 text-green-800"><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-green-600"></span>Langsung</span></div>
   <ul class="mt-3 divide-y divide-slate-100">
    @forelse($recent as $r)
     @php [$ic, $tone] = ['waiting' => ['baru', 'bg-sky-50 text-sky-700'], 'claimed' => ['diklaim', 'bg-amber-50 text-amber-700'], 'on_the_way' => ['jemput', 'bg-indigo-50 text-indigo-700'], 'delivered' => ['tersalurkan', 'bg-green-50 text-moss']][$r->status] ?? ['baru', 'bg-slate-50 text-slate-500']; @endphp
-    <li class="flex items-center gap-3 py-2.5 text-xs"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full {{ $tone }}"><x-icon :name="$ic" class="h-4 w-4" /></span><span class="min-w-0 flex-1"><b class="block truncate">{{ $r->title }}</b><span class="text-slate-500">{{ $r->provider_name }} · {{ $r->status_label }}</span></span><span class="shrink-0 text-[0.6875rem] text-slate-400">{{ $r->updated_at->locale('id')->diffForHumans() }}</span></li>
+    <li class="flex items-center gap-3 py-2.5 text-xs"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full {{ $tone }}"><x-icon :name="$ic" class="h-4 w-4" /></span><span class="min-w-0 flex-1"><b class="block truncate">{{ $r->title }}</b><span class="text-slate-500">{{ $r->provider_name }} · {{ $r->status_label }}</span></span><span class="shrink-0 text-[0.6875rem] text-slate-600">{{ $r->updated_at->locale('id')->diffForHumans() }}</span></li>
    @empty<li class="py-3 text-xs text-slate-500">Belum ada aktivitas.</li>@endforelse
   </ul></div>
-</section>
-
-{{-- SIMULATOR DAMPAK --}}
-<section class="mt-16 bg-gradient-to-br from-[#143a2c] to-[#1f4b4a] px-4 py-14 text-white" x-data="{kg:25}">
- <div class="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2">
-  <div data-reveal><span class="chip bg-white/15"><x-icon name="hitung" class="h-3.5 w-3.5" /> Simulator Dampak</span><h2 class="mt-2 text-2xl font-extrabold">Berapa dampak dari surplus Anda?</h2><p class="mt-2 text-xs text-white/80">Geser untuk memperkirakan berapa porsi yang bisa disalurkan dan emisi yang dicegah dari makanan yang biasanya terbuang setiap minggu.</p>
-   <label for="sim" class="mt-6 block text-xs font-bold">Surplus per minggu: <span class="text-lg text-lime-300" x-text="kg+' kg'"></span></label>
-   <input id="sim" type="range" min="1" max="200" x-model.number="kg" class="mt-2 w-full accent-lime-400">
-   <div class="flex justify-between text-[0.6875rem] text-white/60"><span>1 kg</span><span>Restoran kecil ~10 kg</span><span>Hotel ~100 kg</span><span>200 kg</span></div></div>
-  <div class="grid grid-cols-2 gap-3" data-reveal>
-   @foreach([["Math.round(kg/$K).toLocaleString('id-ID')", 'porsi / minggu', 'porsi'], ["(kg*$C).toLocaleString('id-ID',{maximumFractionDigits:1})", 'kg CO₂e dicegah', 'co2'], ["Math.round(kg*$C/$CAR).toLocaleString('id-ID')", 'km perjalanan mobil setara', 'mobil'], ["(kg*$C*52/$TREE).toLocaleString('id-ID',{maximumFractionDigits:0})", 'pohon setara / tahun', 'pohon']] as [$expr, $l, $i])
-    <div class="rounded-2xl bg-white/10 p-4 ring-1 ring-white/10 backdrop-blur transition hover:bg-white/15"><span class="grid h-10 w-10 place-items-center rounded-xl bg-lime-300 text-[#0c1f19]"><x-icon :name="$i" class="h-5 w-5" /></span><b class="mt-3 block text-2xl" x-text="{{ $expr }}"></b><div class="text-[0.75rem] text-white/70">{{ $l }}</div></div>
-   @endforeach
-  </div>
- </div>
 </section>
 
 @endsection

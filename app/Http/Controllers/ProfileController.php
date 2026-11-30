@@ -41,11 +41,12 @@ class ProfileController extends Controller
             'avatar.max' => 'Ukuran foto profil maksimal 2 MB.',
         ]);
 
+        $disk = config('filesystems.media_disk', 'public');
         if ($request->hasFile('avatar')) {
-            if ($user->avatar_path) {
-                Storage::disk('public')->delete($user->avatar_path);
+            if ($user->avatar_path && ! str_starts_with($user->avatar_path, 'http')) {
+                Storage::disk($disk)->delete($user->avatar_path);
             }
-            $validated['avatar_path'] = $request->file('avatar')->store('avatars', 'public');
+            $validated['avatar_path'] = $request->file('avatar')->store('avatars', $disk);
         }
         unset($validated['avatar']);
 

@@ -1,37 +1,15 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="id" class="scroll-smooth"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>@yield('title', 'FoodLoop') – FoodLoop</title>
-<script>/* Terapkan preferensi aksesibilitas sebelum render agar tidak berkedip */(()=>{const d=document.documentElement;d.classList.add('js');try{const p=JSON.parse(localStorage.getItem('fl-a11y')||'{}');if(p.fs)d.dataset.fs=p.fs;['hc','ul','rm'].forEach(k=>p[k]&&d.classList.add(k))}catch(e){}})()</script>
+<script>/* Terapkan preferensi aksesibilitas sebelum render agar tidak berkedip */(()=>{const d=document.documentElement;d.classList.add('js');try{const p=JSON.parse(localStorage.getItem('fl-a11y')||'{}');if(p.fs)d.dataset.fs=p.fs;['hc','ul'].forEach(k=>p[k]&&d.classList.add(k));if(Object.prototype.hasOwnProperty.call(p,'rm')){d.classList.toggle('rm',!!p.rm);d.classList.toggle('motion-ok',!p.rm)}else if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('rm')}}catch(e){}})()</script>
 <meta name="description" content="@yield('meta_description', 'FoodLoop menghubungkan pemberi surplus makanan dengan penerima dan mitra pengolah organik terdekat. Kontribusi nyata untuk SDG 2 Zero Hunger dan SDG 12.')">
 <meta name="theme-color" content="#0c1f19">
 <meta property="og:title" content="@yield('title', 'FoodLoop') – FoodLoop"><meta property="og:description" content="Selamatkan makanan, tutup siklusnya, nol ke TPA."><meta property="og:type" content="website">
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
 <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-<style>
-[hidden]{display:none!important}
-html[data-fs="1"]{font-size:112.5%}html[data-fs="2"]{font-size:125%}
-.hc .text-slate-300,.hc .text-slate-400,.hc .text-slate-500,.hc .text-slate-600{color:#0f172a!important}
-.hc [class*="text-white/"]{color:#fff!important}.hc .inp{border-color:#334155!important}
-.hc .bg-cream,.hc body{background:#fff!important}.hc .card,.hc .ring-1{box-shadow:0 0 0 1.5px #334155!important}
-.ul main a:not(.btn),.ul footer a{text-decoration:underline!important;text-underline-offset:3px}
-.rm *,.rm *::before,.rm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-.rm [data-reveal]{opacity:1!important;transform:none!important}
-</style>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script>tailwind.config={theme:{extend:{fontFamily:{sans:['"Plus Jakarta Sans"','system-ui','sans-serif']},colors:{cream:'#f7f5f0',teal2:'#1f4b4a',moss:'#1f6b3a'},
- keyframes:{float:{'0%,100%':{transform:'translateY(0)'},'50%':{transform:'translateY(-10px)'}},blob:{'0%,100%':{borderRadius:'42% 58% 63% 37% / 41% 44% 56% 59%'},'50%':{borderRadius:'58% 42% 38% 62% / 55% 36% 64% 45%'}},ring:{'0%':{transform:'scale(.6)',opacity:'.8'},'100%':{transform:'scale(2.2)',opacity:'0'}},pop:{'0%':{transform:'scale(.9)',opacity:'0'},'100%':{transform:'scale(1)',opacity:'1'}},
-  kenburns:{'0%':{transform:'scale(1.12)'},'100%':{transform:'scale(1)'}},rise:{'0%':{transform:'translateY(24px)',opacity:'0'},'100%':{transform:'none',opacity:'1'}},scrollcue:{'0%':{transform:'translateY(-100%)'},'100%':{transform:'translateY(300%)'}}},
- animation:{float:'float 5s ease-in-out infinite',blob:'blob 9s ease-in-out infinite',ring:'ring 1.6s ease-out infinite',pop:'pop .35s ease-out',kenburns:'kenburns 18s ease-out forwards',rise:'rise .8s cubic-bezier(.2,.7,.2,1) both'}}}}</script>
-<style type="text/tailwindcss">@layer components{.btn{@apply inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-[#0c1f19] px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#143a2c] hover:shadow-md active:translate-y-0 disabled:pointer-events-none disabled:opacity-50}.btn-w{@apply bg-white !text-[#0c1f19] border border-slate-200 hover:bg-slate-50}.btn-g{@apply bg-moss hover:bg-[#185730]}.btn-lime{@apply bg-lime-300 !text-[#0c1f19] hover:bg-lime-200}.card{@apply rounded-2xl border border-black/5 bg-white p-5 shadow-sm}.card-h{@apply transition duration-300 hover:-translate-y-1 hover:shadow-lg}.inp{@apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm transition placeholder:text-slate-400 focus:border-moss focus:outline-none focus:ring-2 focus:ring-moss/20 aria-[invalid=true]:border-red-400 aria-[invalid=true]:bg-red-50/40}.err{@apply mt-1 flex items-center gap-1 text-[0.75rem] font-semibold text-red-600}.hint{@apply mt-1 text-[0.75rem] text-slate-500}.lbl{@apply mb-1 block text-xs font-bold text-slate-700}.pull-up{@apply relative z-10 -mt-16 pb-20}.sec{@apply flex items-center gap-3 text-[0.75rem] font-extrabold uppercase tracking-[.2em] text-moss}.h2{@apply text-lg font-extrabold text-slate-900}.chip{@apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.6875rem] font-bold}}
-[x-cloak]{display:none!important}
-:focus-visible{outline:3px solid #84cc16;outline-offset:2px;border-radius:6px}
-kbd{font:600 10px ui-monospace,monospace;padding:1px 5px;border-radius:4px;border:1px solid #cbd5e1;border-bottom-width:2px;background:#fff;color:#334155}
-.js [data-reveal]{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
-.js [data-reveal].in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){[data-reveal]{opacity:1;transform:none;transition:none}*{animation:none!important;scroll-behavior:auto!important}}</style>
-<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+@fonts('jakarta')
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 @stack('head')</head>
 <body class="bg-cream font-sans text-slate-800 antialiased">
 @php
@@ -113,7 +91,7 @@ kbd{font:600 10px ui-monospace,monospace;padding:1px 5px;border-radius:4px;borde
    </div></div>
   <div class="mt-12 grid gap-6 border-t border-white/15 pt-8 text-xs sm:grid-cols-3">
    <div><b>Hubungi Kami</b><p class="mt-2 text-white/80">Institut Teknologi Del<br>Laguboti, Sumatera Utara, Indonesia<br>Telepon: +62 8129 3859<br>Email: foodloop@example.id</p></div>
-   <div><b>Jelajahi</b><p class="mt-2 flex flex-col gap-1 text-white/80"><a class="hover:text-white" href="{{ route('map') }}">Peta Penyelamatan</a><a class="hover:text-white" href="{{ route('impact') }}">Dampak Komunitas</a><a class="hover:text-white" href="{{ route('about') }}">Tentang &amp; SDGs</a><a class="hover:text-white" href="{{ route('about') }}#uji">Panduan Uji Coba</a><a class="hover:text-white" href="{{ route('about') }}#faq">FAQ</a></p></div>
+   <div><b>Jelajahi</b><p class="mt-2 flex flex-col gap-1 text-white/80"><a class="inline-flex min-h-6 items-center hover:text-white" href="{{ route('map') }}">Peta Penyelamatan</a><a class="inline-flex min-h-6 items-center hover:text-white" href="{{ route('impact') }}">Dampak Komunitas</a><a class="inline-flex min-h-6 items-center hover:text-white" href="{{ route('about') }}">Tentang &amp; SDGs</a><a class="inline-flex min-h-6 items-center hover:text-white" href="{{ route('about') }}#uji">Panduan Uji Coba</a><a class="inline-flex min-h-6 items-center hover:text-white" href="{{ route('about') }}#faq">FAQ</a></p></div>
    <div><b>Ikuti Kami</b><p class="mt-2 space-y-1 text-white/80">Facebook<br>Youtube<br>Instagram</p></div>
   </div>
   <p class="mt-8 text-center text-[0.6875rem] text-white/50">© {{ date('Y') }} FoodLoop · Angka dampak adalah estimasi.</p>
@@ -155,10 +133,36 @@ kbd{font:600 10px ui-monospace,monospace;padding:1px 5px;border-radius:4px;borde
  setInterval(()=>document.querySelectorAll('[data-exp]').forEach(n=>{const ms=new Date(n.dataset.exp)-Date.now();n.textContent=ms>0?hms(ms):'Habis'}),1000);
 })();
 /* Preferensi aksesibilitas (tersimpan di perangkat pengguna) */
-function a11y(){const load=()=>{try{return Object.assign({fs:'',hc:false,ul:false,rm:false},JSON.parse(localStorage.getItem('fl-a11y')||'{}'))}catch(e){return {fs:'',hc:false,ul:false,rm:false}}};
+function a11y() {
+ const defaults = {fs:'',hc:false,ul:false,rm:matchMedia('(prefers-reduced-motion: reduce)').matches};
+ const load = () => {
+  try { return Object.assign({}, defaults, JSON.parse(localStorage.getItem('fl-a11y') || '{}')); }
+  catch(e) { return defaults; }
+ };
+
  return {open:false,p:load(),
-  apply(){const d=document.documentElement;this.p.fs?d.dataset.fs=this.p.fs:delete d.dataset.fs;['hc','ul','rm'].forEach(k=>d.classList.toggle(k,!!this.p[k]));if(this.p.rm)document.querySelectorAll('video').forEach(v=>v.pause());try{localStorage.setItem('fl-a11y',JSON.stringify(this.p))}catch(e){}},
-  set(k,v){this.p[k]=v;this.apply()},reset(){this.p={fs:'',hc:false,ul:false,rm:false};this.apply()}}}
+  apply() {
+   const d = document.documentElement;
+   this.p.fs ? d.dataset.fs = this.p.fs : delete d.dataset.fs;
+   ['hc','ul'].forEach(k => d.classList.toggle(k, !!this.p[k]));
+   d.classList.toggle('rm', !!this.p.rm);
+   if (this.p.rm) {
+    d.classList.remove('motion-ok');
+    document.querySelectorAll('video').forEach(v => v.pause());
+   }
+   try { localStorage.setItem('fl-a11y', JSON.stringify(this.p)); } catch(e) {}
+  },
+  set(k,v) {
+   this.p[k] = v;
+   if (k === 'rm') document.documentElement.classList.toggle('motion-ok', !v);
+   this.apply();
+  },
+  reset() {
+   this.p = {...defaults};
+   document.documentElement.classList.remove('motion-ok');
+   this.apply();
+  }};
+}
 /* PWA: service worker + tombol pasang aplikasi */
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('{{ asset('sw.js') }}').catch(()=>{}));
 let installEvt=null;

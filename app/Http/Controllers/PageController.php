@@ -9,8 +9,6 @@ class PageController extends Controller
 {
     public function home()
     {
-        Report::autoReroute();
-
         return view('home', [
             't' => I::totals(),
             'recent' => Report::latest('updated_at')->take(5)->get(),

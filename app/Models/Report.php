@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Services\ImpactCalculator;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 
 class Report extends Model
 {
@@ -68,6 +70,16 @@ class Report extends Model
         return $n;
     }
 
+    /** Fallback serverless: jalankan autoReroute maksimal sekali per 60 detik jika cron belum memicu. */
+    public static function autoRerouteThrottled(): int
+    {
+        if (! Cache::add('foodloop:auto_reroute_recent', true, 60)) {
+            return 0;
+        }
+
+        return self::autoReroute();
+    }
+
     public function reroute(): void
     {
         $p = Partner::nearest('organik', $this->lat, $this->lng);
@@ -82,7 +94,24 @@ class Report extends Model
 
     public function getPhotoUrlAttribute(): ?string
     {
-        return $this->photo_path ? asset('storage/'.$this->photo_path) : null;
+        if (! $this->photo_path) {
+            return null;
+        }
+
+        return str_starts_with($this->photo_path, 'http')
+            ? $this->photo_path
+            : Storage::disk(config('filesystems.media_disk', 'public'))->url($this->photo_path);
+    }
+
+    public function getProofUrlAttribute(): ?string
+    {
+        if (! $this->proof_path) {
+            return null;
+        }
+
+        return str_starts_with($this->proof_path, 'http')
+            ? $this->proof_path
+            : Storage::disk(config('filesystems.media_disk', 'public'))->url($this->proof_path);
     }
 
     /** Pesan pembuka WhatsApp antara pemberi & penerima untuk laporan ini. */
