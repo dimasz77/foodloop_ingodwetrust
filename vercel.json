@@ -40,6 +40,14 @@
     },
     "routes": [
         {
+            "src": "/(index\\.php)?",
+            "dest": "/api/index.php"
+        },
+        {
+            "src": "/(\\.htaccess|hot)",
+            "status": 404
+        },
+        {
             "handle": "filesystem"
         },
         {
